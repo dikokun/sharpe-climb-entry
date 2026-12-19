@@ -4,9 +4,9 @@ import { SYMBOLS } from './universe.js';
 
 const M = SYMBOLS.length;
 const DRIFT_DECAY = Math.exp(-Math.LN2 / 144);
-const NU = 2.0;
-const DEPTH_BETA = 1.5;
-const CLIP_SIGMA = 3.0;
+const NU = 2.27;
+const DEPTH_BETA = 1.78;
+const CLIP_SIGMA = 2.43;
 const SH_DECAY = 0.992;
 
 /** Create causal state for the secondary baseline sleeve. */
