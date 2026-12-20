@@ -6,12 +6,12 @@ const REF_CALM = 0.57;
 const REF_STRESS = 0.38;
 const GAMMA = 26.5;
 const SYNC_GAMMA = 22.5;
-const JS_MULT = 0.504;
+const JS_MULT = 0.9;
 const FEE_MULT = 1.25;
 const BAND = 1.4;
 const STEP_DAY = 0.88;
 const STEP_INIT = 0.8;
-const HEAD_ANCHOR = 0.2107;
+const HEAD_ANCHOR = 0.3;
 const DAY_MS = 86400000;
 
 const gross = w => {
@@ -67,14 +67,14 @@ function constrained(problem) {
 function objective(f, d, costs, prev, direction, isInit, dayFloat) {
   const refW = REF_CALM + f.stress * (REF_STRESS - REF_CALM);
   let gamma = (f.uncertain ? GAMMA : SYNC_GAMMA) * (1 + 1.5 * f.stress) / clip(1 + f.trend, 0.7, 1.3);
-  gamma *= clip((f.ratio / 1.65) ** (0.75 * f.stress), 0.6, 1.5);
+  gamma *= clip((f.ratio / 2.1) ** (0.75 * f.stress), 0.6, 1.5);
   const v = new Array(8);
   for (let i = 0; i < 8; i++) {
     const variance = i === 2 || i === 5 ? f.risk[i] * JS_MULT : f.risk[i];
     v[i] = gamma * (variance * (variance / 0.000025) ** 0.15);
   }
   const horizon = (isInit ? 432 : 192) * clip((22 - dayFloat) / 5, 0.3, 1);
-  const stressFee = 1 + 0.6 * f.stress;
+  const stressFee = 1 + 0.4 * f.stress;
   const fees = new Array(8);
   for (let i = 0; i < 8; i++) fees[i] = (FEE_MULT * costs[i] / horizon) * stressFee;
   const beta = f.beta;
@@ -82,7 +82,7 @@ function objective(f, d, costs, prev, direction, isInit, dayFloat) {
   for (let i = 0; i < 8; i++) a[i] = (1 - refW) * f.mu[i] + refW * v[i] * d[i];
   // Gate the spread tilt by its estimated signal-to-noise ratio.
   const strength = clip(Math.abs(f.pair) / f.pairScale - 1.75, 0, 1);
-  const tilt = 0.2 * f.pair * strength;
+  const tilt = 0.18 * f.pair * strength;
   a[2] += tilt;
   a[5] -= tilt;
   const projection = dot(a, beta) / dot(beta, beta);
@@ -114,13 +114,13 @@ export function createExecution() {
     const trade = new Array(8);
     for (let i = 0; i < 8; i++) {
       const delta = target[i] - prev[i];
-      if (!isInit && Math.abs(delta) < BAND * costs[i]) trade[i] = prev[i];
+      if (!isInit && Math.abs(delta) < BAND * (1 + f.stress) * costs[i]) trade[i] = prev[i];
       else trade[i] = prev[i] + step * delta;
     }
     const scale = 1 / Math.max(1, gross(trade));
     for (let i = 0; i < 8; i++) {
       prev[i] = trade[i] * scale;
-      out[i] = (1 - HEAD_ANCHOR) * prev[i] + HEAD_ANCHOR * (rawHead[SYMBOLS[i]] || 0);
+      const ha = HEAD_ANCHOR - 0.15 * f.stress; out[i] = (1 - ha) * prev[i] + ha * (rawHead[SYMBOLS[i]] || 0);
     }
     calls++;
     return out;

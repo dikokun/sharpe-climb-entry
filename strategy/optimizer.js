@@ -1,6 +1,6 @@
 // Portfolio optimizer and small dense linear solver.
 
-const ITERS = 30;
+const ITERS = 23;
 const EPS = 1e-18;
 
 function pivotRow(aug, col, n) {
@@ -133,7 +133,7 @@ export function solveL1QPExact(mu, cov, kappa, wPrev, gamma, costMult, maxGross,
   const r0 = solveDualAtLam(mu, cov, kappa, wPrev, gamma, costMult, maxGross, l2Enter, l2Exit, 0, wPrev, 20);
   if (r0.gross <= maxGross + 1e-7) return r0.w;
   let lo = 0;
-  let hi = 0.002;
+  let hi = 0.001;
   let rHi = solveDualAtLam(mu, cov, kappa, wPrev, gamma, costMult, maxGross, l2Enter, l2Exit, hi, r0.w, 12);
   for (let k = 0; k < 10 && rHi.gross > maxGross; k++) {
     hi *= 2.5;
