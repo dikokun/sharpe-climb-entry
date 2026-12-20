@@ -114,13 +114,13 @@ export function createExecution() {
     const trade = new Array(8);
     for (let i = 0; i < 8; i++) {
       const delta = target[i] - prev[i];
-      if (!isInit && Math.abs(delta) < BAND * (1 + f.stress) * costs[i]) trade[i] = prev[i];
+      if (!isInit && Math.abs(delta) < BAND * (1 + 1.5 * f.stress) * costs[i]) trade[i] = prev[i];
       else trade[i] = prev[i] + step * delta;
     }
     const scale = 1 / Math.max(1, gross(trade));
     for (let i = 0; i < 8; i++) {
       prev[i] = trade[i] * scale;
-      const ha = HEAD_ANCHOR - 0.15 * f.stress; out[i] = (1 - ha) * prev[i] + ha * (rawHead[SYMBOLS[i]] || 0);
+      const ha = HEAD_ANCHOR - 0.35 * f.stress; out[i] = (1 - ha) * prev[i] + ha * (rawHead[SYMBOLS[i]] || 0);
     }
     calls++;
     return out;

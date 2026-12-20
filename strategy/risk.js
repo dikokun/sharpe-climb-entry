@@ -6,7 +6,7 @@ const COV_SHRINK = 0.25;
 const DIAG_SHRINK = 0.35;
 const FACTOR_PEN = 2.0;
 const BETA_PRIOR = 24 * 5e-5;
-const SYM_DEPTH_BETA = 2.8;
+const SYM_DEPTH_BETA = 3.2;
 const MKT_DEPTH_BETA = 0.6;
 
 const ALPHA_COV = 1 - Math.exp(-Math.LN2 / 48);
